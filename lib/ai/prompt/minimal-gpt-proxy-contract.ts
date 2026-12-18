@@ -18,6 +18,7 @@ export const MINIMAL_GPT_PROXY_ALLOWED_MODELS = [
   'gpt-4o-2024-08-06',
   'gpt-4.1',
   'gpt-4.1-mini',
+  'gpt-6-luna',
 ] as const;
 
 /** Transport metadata only. Persona routing and prompt construction stay client-side. */

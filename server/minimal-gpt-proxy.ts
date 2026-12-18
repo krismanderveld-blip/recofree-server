@@ -70,7 +70,9 @@ export function registerMinimalGptProxyRoute(app: Express): void {
     }
 
     // ─── Request Validation ───────────────────────────────────────────────────
-    const validation = validateMinimalGptProxyRequest(req.body, VALIDATION_OPTIONS);
+    const validation = validateMinimalGptProxyRequest(req.body, req.body?.model === 'gpt-6-luna'
+      ? { ...VALIDATION_OPTIONS, allowedPersonas: ['elias', 'kim'] }
+      : VALIDATION_OPTIONS);
     if (!validation.valid) {
       console.log(`[minimal-gpt-proxy] requestId=${requestId} status=400 error=VALIDATION_FAILED`);
       const errorResponse: MinimalGptProxyErrorResponse = {
@@ -101,9 +103,11 @@ export function registerMinimalGptProxyRoute(app: Express): void {
         { role: "system", content: request.systemPrompt },
         ...request.messages,
       ],
-      max_tokens: request.maxTokens,
-      temperature: request.temperature,
-      top_p: request.topP,
+      ...(request.model === 'gpt-6-luna'
+        // No hidden reasoning budget competes with this diagnostic answer cap.
+        // Sampling parameters intentionally omitted for this model only.
+        ? { max_completion_tokens: request.maxTokens, reasoning_effort: 'none' }
+        : { max_tokens: request.maxTokens, temperature: request.temperature, top_p: request.topP }),
       store: false,
     };
 
